@@ -4,7 +4,6 @@
 
 Estimates heart rate from a wrist optical sensor (photoplethysmography, PPG) and an accelerometer during everyday activities, and compares it with a chest ECG. The data is [PPG-DaLiA](https://doi.org/10.24432/C53890), a public dataset of 15 people recorded for about 2.5 hours each.
 
-I built this with an AI coding assistant (Claude). I ran every experiment myself and can walk through every design decision.
 
 ## Results
 
@@ -132,3 +131,5 @@ The final model beats the FFT for all 15 people (Wilcoxon signed-rank test, p < 
 - Bieri, V., Streli, P., Demirel, B. U., & Holz, C. (2023). BeliefPPG: Uncertainty-aware heart rate estimation from PPG signals via belief propagation. *Conference on Uncertainty in Artificial Intelligence (UAI)*. https://arxiv.org/abs/2306.07730
 
 MIT License. Elijah Schechter.
+
+I built this with an AI coding assistant (Claude/Antigravity). I ran every experiment myself and can walk through every design decision.
