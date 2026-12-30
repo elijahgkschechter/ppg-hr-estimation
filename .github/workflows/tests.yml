@@ -1,6 +1,4 @@
-# Runs the test suite on GitHub's computers every time you push.
-# The real dataset isn't on GitHub, so tests that need it are skipped there;
-# every other test (made-up signals with known answers) runs.
+# PPG-DaLiA is not in the repository, so the two tests that need it are skipped here.
 name: tests
 
 on: [push, pull_request]
@@ -9,13 +7,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Install PyTorch (CPU version, smaller download)
-        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - name: Install the project and pytest
-        run: pip install -e . pytest
-      - name: Run the tests
-        run: pytest -v
+      - run: pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt -e .
+      - run: pytest -v

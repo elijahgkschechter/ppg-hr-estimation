@@ -1,22 +1,22 @@
-# Python's private toolbox for this project (rebuildable, large)
+# Virtual environment
 .venv/
 
-# Data: raw and processed. Too big for GitHub; rebuilt by our code
+# Data (rebuilt by scripts/make_dataset.py)
 data/
 *.pkl
 *.h5
 *.zip
 
-# Files Python and Jupyter make automatically
+# Python and Jupyter caches
 __pycache__/
 .ipynb_checkpoints/
 
-# Mac and editor clutter
+# macOS and editor files
 .DS_Store
 .vscode/
 
-# Created automatically when the package is installed
+# Package metadata
 *.egg-info/
 
-# Created automatically when tests run
+# pytest cache
 .pytest_cache/

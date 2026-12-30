@@ -1,4 +1,4 @@
-"""Cut the continuous signals into 8-second windows that line up with the heart-rate labels."""
+"""Segment recordings into the 8-second windows used by the heart-rate labels."""
 
 import numpy as np
 
@@ -30,7 +30,7 @@ def make_windows(arrays):
 
 
 def load_all_windows(subjects=SUBJECTS):
-    """Window every subject and stack them into one big dataset."""
+    """Window every subject and concatenate the results."""
     parts = []
     for subject in subjects:
         windows = make_windows(load_processed(subject))

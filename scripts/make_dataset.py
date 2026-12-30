@@ -1,7 +1,7 @@
-"""Convert every PPG-DaLiA subject from a huge .pkl file into a small .npz file.
+"""Convert the raw PPG-DaLiA pickles to compact wrist-only .npz files.
 
 Run from the project folder:  python scripts/make_dataset.py
-Safe to run again: subjects that are already converted are skipped.
+Subjects already in data/processed/ are skipped; delete that folder to convert them again.
 """
 
 from ppghr.data import (FS_PPG, PROCESSED_DIR, SUBJECTS, check_subject,

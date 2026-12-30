@@ -15,14 +15,14 @@ def test_check_subject_accepts_a_consistent_recording(fake_subject):
 def test_check_subject_catches_a_short_accelerometer(fake_subject):
     arrays = fake_subject()
     arrays["acc"] = arrays["acc"][: -10 * FS_ACC]
-    with pytest.raises(AssertionError, match="accelerometer"):
+    with pytest.raises(ValueError, match="accelerometer"):
         check_subject(arrays)
 
 
 def test_check_subject_catches_a_missing_label(fake_subject):
     arrays = fake_subject()
     arrays["hr"] = arrays["hr"][:-1]
-    with pytest.raises(AssertionError, match="heart-rate labels"):
+    with pytest.raises(ValueError, match="heart-rate labels"):
         check_subject(arrays)
 
 
@@ -37,12 +37,12 @@ def test_windows_line_up_with_labels(fake_subject):
     np.testing.assert_array_equal(w["acc"][i], arrays["acc"][10 * FS_ACC : 18 * FS_ACC])
 
 
-def test_activity_is_read_at_the_window_centre(fake_subject):
+def test_activity_is_read_at_the_window_center(fake_subject):
     arrays = fake_subject(seconds=40)
     arrays["activity"][:] = 1
     arrays["activity"][20 * 4 :] = 2          # activity changes at second 20
     w = make_windows(arrays)
-    # window i is centred at 2*i + 4 seconds, so windows 0-7 are before the change, 8+ after
+    # window i is centered at 2*i + 4 seconds, so windows 0-7 are before the change, 8+ after
     assert (w["activity"][:8] == 1).all()
     assert (w["activity"][8:] == 2).all()
 

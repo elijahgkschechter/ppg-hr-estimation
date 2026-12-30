@@ -1,16 +1,16 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ppghr"
 version = "0.1.0"
 description = "Heart-rate estimation from wrist PPG on the PPG-DaLiA dataset"
-requires-python = ">=3.10"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Elijah Schechter" }]
+requires-python = ">=3.12"
 dependencies = ["numpy", "scipy", "pandas", "matplotlib", "scikit-learn", "torch"]
-
-[project.optional-dependencies]
-dev = ["pytest", "jupyter", "ipykernel"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

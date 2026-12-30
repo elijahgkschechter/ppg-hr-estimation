@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Rebuild every result in this repository from the raw PPG-DaLiA download, in order.
-# Run from the project folder with the virtual environment active:   bash scripts/reproduce.sh
-# Total time: roughly 1.5-2 hours (Step 8's nested evaluation is the slow part).
+# Rebuild every reported number and figure from the raw PPG-DaLiA download (1.5 to 2 hours).
+# Usage: bash scripts/reproduce.sh
+# Finished folds are reused from data/. Delete data/ first for a run from scratch.
 set -euo pipefail
+cd "$(dirname "$0")/.."
 
-echo "== Tests ==";                         pytest -q
-echo "== Step 4: raw files -> small files =="; python scripts/make_dataset.py
-echo "== Step 8: gradient boosting ==";      python scripts/run_step8.py
-echo "== Step 9: neural network ==";         python scripts/run_step9.py
-echo "== Step 9b: stability check ==";       python scripts/run_step9_seeds.py
-echo "== Step 10: error analysis ==";        jupyter nbconvert --to notebook --execute --inplace notebooks/07_error_analysis.ipynb
-echo "Done. Results are in results/."
+python scripts/make_dataset.py
+pytest -q                               # after make_dataset.py, so the real-data tests run too
+python scripts/train_gradient_boosting.py
+python scripts/train_cnn.py
+python scripts/train_cnn_ensemble.py
+jupyter nbconvert --to notebook --execute --inplace \
+    --ExecutePreprocessor.record_timing=False notebooks/*.ipynb
+python scripts/make_figures.py

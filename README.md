@@ -1,155 +1,134 @@
-# Wrist PPG Heart-Rate Estimation During Daily Life
+# Wrist PPG heart-rate estimation during daily life
 
 [![tests](https://github.com/elijahgkschechter/ppg-hr-estimation/actions/workflows/tests.yml/badge.svg)](https://github.com/elijahgkschechter/ppg-hr-estimation/actions/workflows/tests.yml)
 
-Estimating heart rate from a **wrist PPG sensor + accelerometer** (the sensors in an Apple Watch,
-WHOOP, or Oura-style device) while people go about real daily activities, and validating it against
-**chest ECG** the way a wearable-validation team would.
+Estimates heart rate from a wrist optical sensor (photoplethysmography, PPG) and an accelerometer during everyday activities, and compares it with a chest ECG. The data is [PPG-DaLiA](https://doi.org/10.24432/C53890), a public dataset of 15 people recorded for about 2.5 hours each.
 
-**Result:** a 3-network CNN ensemble reaches **5.64 bpm mean absolute error** under
-**leave-one-subject-out** evaluation (every prediction is for a person the model never trained on):
-**26% lower error than the published Deep PPG CNN ensemble (7.65 bpm)** and **69% lower than
-standard FFT signal processing (17.9 bpm)**. A single network scores **6.04 ± 0.02 bpm** across three
-independent training runs. Built with an AI coding assistant, learning supervised by Elijah Schechter. 
-
-![Scoreboard](figures/scoreboard.png)
-
----
-
-## The problem
-
-PPG shines light into the skin and measures the tiny change in reflected light with each pulse. When
-the wrist moves, the watch shifts on the skin and the motion signal is often **stronger than the
-pulse**. A classic method (pick the strongest rhythm in the spectrum) then reports the motion rhythm
-instead of the heartbeat:
-
-![Why it is hard](figures/why_it_is_hard.png)
-
-**Dataset:** [PPG-DaLiA](https://doi.org/10.24432/C53890) (Reiss et al., 2019): 15 people, ~2.5 h
-each, 8 activities (sitting, stairs, table soccer, cycling, driving, lunch, walking, desk work).
-Wrist PPG at 64 Hz, wrist 3-axis accelerometer at 32 Hz, ECG-derived heart rate for every 8-second
-window (2-second step), **64,697 windows**.
+I built this with an AI coding assistant (Claude). I ran every experiment myself and can walk through every design decision.
 
 ## Results
 
-All numbers are leave-one-subject-out; MAE is the average of the 15 per-person MAEs (the convention
-used by the dataset authors).
+All results are leave-one-subject-out: each person is tested with a model trained only on the other 14. MAE is the mean absolute error against ECG, averaged over the 15 people. The last column is the share of all windows with an error of 5 bpm or less.
 
-| Method | MAE (bpm) | Within 5 bpm | Notes |
-|---|---|---|---|
-| FFT peak-picking | 17.9 | 53.6% | band-pass + strongest spectral peak, no ML |
-| SpaMa (published) | 15.56 | | Reiss et al. 2019 |
-| k-nearest neighbours | 13.1 | | spectra of PPG + motion |
-| SpaMaPlus (published) | 11.06 | | Reiss et al. 2019 |
-| Deep PPG CNN ensemble (published) | 7.65 | | Reiss et al. 2019 |
-| Gradient boosting | 7.54 | 61.5% | engineered peak + 30 s history features, **nested** CV |
-| CNN, single network | 6.04 ± 0.02 | 73.5% | mean ± SD over 3 training runs |
-| **CNN ensemble (3 networks)** | **5.64** | **73.6%** | average of the 3 runs |
+| Method | MAE (bpm) | Within 5 bpm |
+|---|---:|---:|
+| FFT: tallest spectral peak, no motion correction | 17.9 | 53.6% |
+| k-nearest neighbors on spectra | 13.1 | 41.6% |
+| Gradient boosting | 7.54 | 61.5% |
+| CNN, single network (mean of three runs) | 6.04 | 73.5% |
+| **CNN, average of three networks (final model)** | **5.64** | **73.6%** |
+| Published: SpaMaPlus, signal processing ([2019](https://doi.org/10.3390/s19143079)) | 11.06 | |
+| Published: Deep PPG, CNN ensemble ([2019](https://doi.org/10.3390/s19143079)) | 7.65 | |
+| Published: BeliefPPG, neural network ([2023](https://arxiv.org/abs/2306.07730)) | 3.57 | |
 
-![Error by activity](figures/error_by_activity.png)
+The final model's error ranges from 2.5 to 9.8 bpm across the 15 people.
 
-## Validation, the way a sensor team would report it
+### Motion locking and data leakage
 
-Agreement with ECG over all 64,697 windows:
+- **Locking onto motion.** When the arm moves, the strongest rhythm in the PPG is often the arm and not the pulse. Errors over 20 bpm from locking onto arm motion fell from 13.7% of windows with the FFT to 1.8% with the final model. An error counts as locked onto motion when the estimate is within 5 bpm of one of the three tallest accelerometer peaks.
+- **Leakage from a random split.** Consecutive windows share 6 of their 8 seconds, so a random split puts near-copies of the test windows into the training set. With a random split, k-nearest neighbors appears to reach 8.1 bpm. On people it has not seen, the same model has an error of 13.1 bpm.
+- **Leakage from early stopping.** By default, scikit-learn's gradient boosting decides when to stop on a random 10% of the training windows, which overlap the windows it is fitting. I turned this off, chose the number of trees with folds grouped by person, and added a test that checks it stays off.
 
-| | FFT baseline | Final model |
-|---|---|---|
-| Bias (mean of estimate − ECG) | −15.0 bpm | **−0.3 bpm** |
-| 95% limits of agreement | −66.1 to +36.1 bpm | **−22.6 to +21.9 bpm** |
-| MAPE | 18.0% | **6.3%** |
-| Pearson r | 0.40 | **0.87** |
-| Within max(5 bpm, 10%) | 57.6% | **82.5%** |
-| Windows off by > 20 bpm | 32.7% | **7.1%** |
+![Spectra of one window: the tallest PPG peak matches the accelerometer, and the second peak matches the ECG heart rate](figures/motion_artifact.png)
 
-![Bland-Altman](figures/bland_altman.png)
+*One 8-second window on the stairs. The FFT picks the tallest PPG peak, which is the arm motion at 101 bpm. The pulse is the second peak. The ECG gives 144 bpm and the final model 143 bpm.*
 
-**Findings**
+## Run it
 
-- **The classic method is biased, not just noisy.** 94% of its large errors read *too low*: motion
-  and drift energy is mostly slow, so the wrong peak usually sits below an exercising heart rate.
-  The final model's bias is essentially zero.
-- **The model learned to ignore motion.** Big errors caused by locking onto a motion rhythm fell from
-  13.7% of windows to 1.8%; half/double-rate (harmonic) errors fell from 8.3% to 0.3%.
-- **Improvements hold person by person** (Wilcoxon signed-rank on per-person MAE): final vs. FFT,
-  better for 15/15 people (p = 0.0001); final vs. gradient boosting, 13/15 (p = 0.003).
-- **Remaining weak spots:** table soccer (13.4 bpm) and stairs (10.8 bpm), i.e. jerky, irregular arm
-  motion; and subject S8, whose error is elevated even while sitting (a signal-quality hypothesis,
-  not a conclusion).
+Python 3.12. The tests run without the dataset:
 
-![Tracking one person](figures/tracking_S1.png)
+```bash
+git clone https://github.com/elijahgkschechter/ppg-hr-estimation.git
+cd ppg-hr-estimation
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -e .
+pytest
+```
 
-## Approach
+To rebuild every number and figure, download [PPG-DaLiA](https://doi.org/10.24432/C53890) and unpack it next to this folder, so that the first person's file is at `../ppg+dalia/PPG_FieldStudy/S1/S1.pkl`. Then run:
 
-1. **Data pipeline:** raw 1.5 GB/person pickles → compact wrist-only files with integrity checks
-   (signal lengths, label counts) → 8-second windows aligned to the ECG labels.
-2. **Baseline:** Butterworth band-pass (0.5-4 Hz) + zero-padded FFT, strongest peak = heart rate.
-3. **Features:** PPG and 3-axis motion spectra (30-240 bpm); top PPG/motion peak locations and
-   heights; motion intensity; the previous 30 s of peak features; running averages of the PPG spectrum.
-4. **Gradient boosting** (absolute-error loss) + snapping each estimate to the nearest PPG peak.
-5. **CNN** (PyTorch, Apple-silicon GPU): 5 dilated 1-D convolution layers read the PPG + motion
-   spectra of the current and previous 7 windows and output a probability for every heart rate
-   (1.875-bpm bins); trained with soft Gaussian labels. ~36k parameters, ~9 s per training fold.
-
-## How the evaluation stays honest
-
-- **Leave-one-subject-out everywhere.** Windows overlap by 6 of 8 seconds, so a random train/test split
-  leaks near-duplicates: it made a KNN look like 8.1 bpm when its honest error is 13.1 bpm.
-- **Nested cross-validation** for every design choice in the gradient-boosting model (feature set,
-  number of trees, snapping): choices are made using only the training people.
-- **Found and fixed a hidden leak:** scikit-learn's automatic early stopping validates on a *random*
-  10% of windows (the same overlap leak); it is disabled, and a test guards against it coming back.
-- **Rules fixed before seeing results:** CNN settings and the ensemble rule were set in advance; a
-  pre-declared CNN + booster blend that scored worse (6.53 bpm) is reported, not hidden.
-- **Stability:** three independent CNN training runs agree within ±0.02 bpm.
-- **30 automated tests** (`pytest`, run on every push), including "spy model" tests that fail if a
-  test person is ever used for training.
-
-## Limitations
-
-- **Skin tone cannot be assessed with this data.** 11 of 15 participants are Fitzpatrick type 3 and
-  none are type 5-6. No relationship between skin type and error was found (Spearman ρ = 0.24,
-  p = 0.38), but absence of evidence here is not evidence of equal performance.
-- **15 people, one wrist device (Empatica E4), one lab's protocol.** Results may not transfer to other
-  devices, populations, or intense exercise.
-- **Context:** the models use up to ~30 s of *past* signal (feasible in real time); Deep PPG used a
-  single 8-second window, so the comparison is not perfectly like-for-like.
-- 95% limits of agreement are still about ±22 bpm: most windows are close, but a minority of
-  high-motion windows remain far off.
+```bash
+bash scripts/reproduce.sh    # 1.5 to 2 hours on an Apple-silicon Mac
+```
 
 ## Repository layout
 
 ```
-src/ppghr/        reusable package
-  data.py         load raw pickles, integrity checks, compact .npz files
-  windows.py      8-second windows aligned to the heart-rate labels
-  baseline.py     band-pass filter, spectra, FFT baseline
-  features.py     spectral, peak and history features
-  models.py       gradient boosting + peak snapping
-  deep.py         spectral CNN (PyTorch)
+src/ppghr/      Python package
+  data.py         load the raw files, check them, save the wrist signals
+  windows.py      cut 8-second windows aligned with the ECG labels
+  baseline.py     band-pass filter, spectrum, FFT estimate
+  features.py     inputs for gradient boosting
+  models.py       gradient boosting, snapping to PPG peaks
+  deep.py         CNN (PyTorch)
   evaluate.py     leave-one-subject-out and nested evaluation
-  validation.py   Bland-Altman, agreement statistics, failure-mode classification
-scripts/          make_dataset, run_step8, run_step9, run_step9_seeds, make_figures, reproduce.sh
-notebooks/        01-07: exploration → baseline → evaluation → boosting → CNN → error analysis
-tests/            30 pytest tests (synthetic signals with known answers + real-data checks)
-results/          JSON summaries of every experiment
-figures/          figures in this README
+  metrics.py      MAE and share of windows within 5 bpm
+  validation.py   agreement with ECG, types of large errors
+scripts/        dataset preparation, one script per model, figures, reproduce.sh
+notebooks/      01 to 07, from the raw signals to the error analysis
+results/        JSON files with the numbers in this README
+tests/          32 tests: 30 use synthetic data, 2 need the dataset
 ```
 
-## Reproduce
+## Data
 
-```bash
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt && pip install -e .
-# download PPG-DaLiA and place it next to this folder as ../ppg+dalia/
-bash scripts/reproduce.sh        # tests, data prep, all experiments, error analysis (~1.5-2 h)
-python scripts/make_figures.py   # README figures
-```
+PPG-DaLiA covers eight activities: sitting, stairs, table soccer, cycling, driving, lunch, walking and desk work. The transitions between them make up 27% of the windows and are included in all results. The wrist device is an Empatica E4 with PPG at 64 Hz and a 3-axis accelerometer at 32 Hz. The device has already processed its PPG signal, so this project does not use raw optical channels. The dataset provides an ECG heart rate for every 8-second window, with a new window every 2 seconds, for 64,697 windows in total.
 
-## Data and references
+## Method
 
-- Reiss, A., Indlekofer, I., & Schmidt, P. (2019). *PPG-DaLiA* [Dataset]. UCI Machine Learning
-  Repository. https://doi.org/10.24432/C53890 (CC BY 4.0). The data is not included in this repository.
-- Reiss, A., Indlekofer, I., Schmidt, P., & Van Laerhoven, K. (2019). Deep PPG: Large-scale heart rate
-  estimation with convolutional neural networks. *Sensors*, 19(14), 3079.
+1. **FFT.** Band-pass from 0.5 to 4 Hz (30 to 240 bpm), then the tallest peak of the spectrum.
+2. **Gradient boosting.** The inputs are the PPG and accelerometer spectra, their tallest peaks, the amount of motion, and the peaks of the previous 30 seconds. The estimate then moves to the nearest PPG peak within 10 bpm.
+3. **CNN.** Five 1-D convolution layers (36,466 parameters) read the PPG and accelerometer spectra of the current window and the seven before it. The output is a probability for each heart rate between 30 and 240 bpm. The final model averages three networks trained with different random seeds.
 
-Code: MIT License. Author: Elijah Schechter.
+Both models use only the current and past windows.
+
+## Agreement with chest ECG
+
+| All 64,697 windows | FFT | Final model |
+|---|---:|---:|
+| Bias (mean of estimate minus ECG) | −15.0 bpm | −0.3 bpm |
+| 95% limits of agreement | −66.1 to 36.1 bpm | −22.6 to 21.9 bpm |
+| Mean absolute percentage error | 18.0% | 6.3% |
+| Pearson correlation | 0.40 | 0.87 |
+| Within 5 bpm or 10% of ECG, whichever is larger | 57.6% | 82.5% |
+| More than 20 bpm off | 32.7% | 7.1% |
+
+The windows overlap and come from 15 people, so this table describes the sample and does not predict the agreement for other people.
+
+![Bland-Altman plots for the FFT and the final model](figures/bland_altman.png)
+
+The final model beats the FFT for all 15 people (Wilcoxon signed-rank test, p < 0.001) and gradient boosting for 13 of 15 (p = 0.003).
+
+![Mean absolute error of the FFT, gradient boosting and the final model for each activity](figures/error_by_activity.png)
+
+## Where it fails
+
+- **Very low and very high heart rates.** The small overall bias hides a trend. The final model reads 6.4 bpm too high on average when the ECG rate is 50 bpm or less, and 10.3 bpm too low when it is above 130 bpm.
+- **Motion.** The error is 2.1 bpm in the stillest fifth of the windows and 9.3 bpm in the fifth with the most motion. Table soccer (13.4 bpm) and stairs (10.8 bpm) are the hardest activities.
+- **Sitting.** The final model is no better than the FFT here (2.9 and 2.7 bpm).
+- **Two people at rest.** S12 has the lowest resting heart rate in the dataset, about 45 bpm. While S12 sits, the final model is off by 13.8 bpm and the FFT by only 2.5 bpm. More than half of the model's large errors there are close to double the true rate. For S8, both methods are off by about 7 bpm while sitting. A weak optical signal could explain that, but I have not confirmed it.
+
+![Heart rate of subject S1 over the whole recording: FFT, final model and chest ECG](figures/tracking_S1.png)
+
+*One whole recording (subject S1). Gray bands mark stairs, table soccer, cycling and walking.*
+
+## How the models were chosen
+
+- The feature set, the number of trees and the snapping step of the gradient-boosting model were chosen by cross-validation inside the 14 training people (nested cross-validation).
+- The CNN has one fixed configuration. Three training runs gave 6.02, 6.04 and 6.06 bpm.
+- The final model I planned first was an average of the CNN and gradient boosting. It scored 6.53 bpm, worse than the CNN alone, so I dropped it and later averaged three CNNs instead. I made both choices after seeing results on the same 15 people, so 5.64 bpm may be slightly optimistic.
+
+## Limitations
+
+- **Skin tone cannot be assessed.** Eleven of the 15 people have Fitzpatrick skin type 3 and none have type 5 or 6. I found no relationship between skin type and error (Spearman ρ = 0.24, p = 0.38), but a sample like this cannot show that the method works equally well for everyone.
+- **Small sample.** The data covers 15 people, one wrist device and one protocol.
+- **Large errors remain.** The limits of agreement are about ±22 bpm, mostly because of windows with strong motion.
+- **The comparison with Deep PPG is close but not exact.** The CNN here sees 22 seconds of signal and averages three networks. Deep PPG sees 20 seconds and averages seven.
+
+## References
+
+- Reiss, A., Indlekofer, I., & Schmidt, P. (2019). *PPG-DaLiA* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C53890 (CC BY 4.0, not included in this repository)
+- Reiss, A., Indlekofer, I., Schmidt, P., & Van Laerhoven, K. (2019). Deep PPG: Large-scale heart rate estimation with convolutional neural networks. *Sensors*, 19(14), 3079. https://doi.org/10.3390/s19143079
+- Bieri, V., Streli, P., Demirel, B. U., & Holz, C. (2023). BeliefPPG: Uncertainty-aware heart rate estimation from PPG signals via belief propagation. *Conference on Uncertainty in Artificial Intelligence (UAI)*. https://arxiv.org/abs/2306.07730
+
+MIT License. Elijah Schechter.

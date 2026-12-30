@@ -1,0 +1,574 @@
+{
+  "agreement": {
+    "FFT": {
+      "MAE (bpm)": 17.796,
+      "RMSE (bpm)": 30.095,
+      "MAPE (%)": 17.973,
+      "bias (bpm)": -15.013,
+      "lower limit of agreement (bpm)": -66.136,
+      "upper limit of agreement (bpm)": 36.109,
+      "95th percentile error (bpm)": 70.162,
+      "Pearson r": 0.4,
+      "within 5 bpm (%)": 53.611,
+      "within 5 bpm or 10% (%)": 57.644
+    },
+    "Gradient boosting": {
+      "MAE (bpm)": 7.483,
+      "RMSE (bpm)": 12.946,
+      "MAPE (%)": 8.102,
+      "bias (bpm)": -0.788,
+      "lower limit of agreement (bpm)": -26.115,
+      "upper limit of agreement (bpm)": 24.54,
+      "95th percentile error (bpm)": 29.657,
+      "Pearson r": 0.825,
+      "within 5 bpm (%)": 61.496,
+      "within 5 bpm or 10% (%)": 71.455
+    },
+    "CNN, single network": {
+      "MAE (bpm)": 5.959,
+      "RMSE (bpm)": 12.497,
+      "MAPE (%)": 6.701,
+      "bias (bpm)": -0.298,
+      "lower limit of agreement (bpm)": -24.785,
+      "upper limit of agreement (bpm)": 24.188,
+      "95th percentile error (bpm)": 27.756,
+      "Pearson r": 0.848,
+      "within 5 bpm (%)": 73.458,
+      "within 5 bpm or 10% (%)": 82.245
+    },
+    "CNN, average of 3": {
+      "MAE (bpm)": 5.591,
+      "RMSE (bpm)": 11.358,
+      "MAPE (%)": 6.291,
+      "bias (bpm)": -0.326,
+      "lower limit of agreement (bpm)": -22.578,
+      "upper limit of agreement (bpm)": 21.926,
+      "95th percentile error (bpm)": 25.382,
+      "Pearson r": 0.871,
+      "within 5 bpm (%)": 73.6,
+      "within 5 bpm or 10% (%)": 82.523
+    }
+  },
+  "mae_by_activity": {
+    "sitting": {
+      "FFT": 2.7,
+      "Gradient boosting": 3.5,
+      "CNN, single network": 3.0,
+      "CNN, average of 3": 2.9
+    },
+    "working": {
+      "FFT": 8.0,
+      "Gradient boosting": 3.8,
+      "CNN, single network": 3.1,
+      "CNN, average of 3": 2.9
+    },
+    "driving": {
+      "FFT": 12.2,
+      "Gradient boosting": 5.3,
+      "CNN, single network": 4.1,
+      "CNN, average of 3": 3.8
+    },
+    "lunch": {
+      "FFT": 13.2,
+      "Gradient boosting": 5.2,
+      "CNN, single network": 4.6,
+      "CNN, average of 3": 4.3
+    },
+    "cycling": {
+      "FFT": 27.9,
+      "Gradient boosting": 9.8,
+      "CNN, single network": 5.7,
+      "CNN, average of 3": 5.5
+    },
+    "transition": {
+      "FFT": 22.2,
+      "Gradient boosting": 9.1,
+      "CNN, single network": 7.1,
+      "CNN, average of 3": 6.7
+    },
+    "walking": {
+      "FFT": 27.8,
+      "Gradient boosting": 10.2,
+      "CNN, single network": 8.5,
+      "CNN, average of 3": 7.9
+    },
+    "stairs": {
+      "FFT": 37.8,
+      "Gradient boosting": 17.0,
+      "CNN, single network": 11.6,
+      "CNN, average of 3": 10.8
+    },
+    "table soccer": {
+      "FFT": 30.2,
+      "Gradient boosting": 14.0,
+      "CNN, single network": 14.5,
+      "CNN, average of 3": 13.4
+    }
+  },
+  "mae_by_motion_fifth": {
+    "1 (stillest)": {
+      "FFT": 3.0,
+      "Gradient boosting": 2.5,
+      "CNN, single network": 2.2,
+      "CNN, average of 3": 2.1
+    },
+    "2": {
+      "FFT": 10.4,
+      "Gradient boosting": 4.8,
+      "CNN, single network": 4.1,
+      "CNN, average of 3": 3.9
+    },
+    "3": {
+      "FFT": 18.4,
+      "Gradient boosting": 7.7,
+      "CNN, single network": 5.8,
+      "CNN, average of 3": 5.3
+    },
+    "4": {
+      "FFT": 26.9,
+      "Gradient boosting": 10.9,
+      "CNN, single network": 7.7,
+      "CNN, average of 3": 7.3
+    },
+    "5 (most motion)": {
+      "FFT": 30.3,
+      "Gradient boosting": 11.6,
+      "CNN, single network": 10.0,
+      "CNN, average of 3": 9.3
+    }
+  },
+  "by_heart_rate": {
+    "up to 50": {
+      "windows": 685,
+      "bias, FFT": 0.3,
+      "bias, final": 6.4,
+      "MAE, FFT": 1.6,
+      "MAE, final": 6.9
+    },
+    "50 to 60": {
+      "windows": 3061,
+      "bias, FFT": -0.3,
+      "bias, final": 3.1,
+      "MAE, FFT": 2.6,
+      "MAE, final": 3.8
+    },
+    "60 to 70": {
+      "windows": 7855,
+      "bias, FFT": -2.8,
+      "bias, final": 3.5,
+      "MAE, FFT": 5.8,
+      "MAE, final": 4.6
+    },
+    "70 to 90": {
+      "windows": 27067,
+      "bias, FFT": -8.6,
+      "bias, final": 1.7,
+      "MAE, FFT": 12.4,
+      "MAE, final": 4.8
+    },
+    "90 to 110": {
+      "windows": 14707,
+      "bias, FFT": -18.7,
+      "bias, final": -1.5,
+      "MAE, FFT": 21.3,
+      "MAE, final": 5.3
+    },
+    "110 to 130": {
+      "windows": 7188,
+      "bias, FFT": -32.3,
+      "bias, final": -6.3,
+      "MAE, FFT": 33.2,
+      "MAE, final": 7.9
+    },
+    "over 130": {
+      "windows": 4134,
+      "bias, FFT": -50.1,
+      "bias, final": -10.3,
+      "MAE, FFT": 50.5,
+      "MAE, final": 11.0
+    }
+  },
+  "error_types_percent": {
+    "FFT": {
+      "error of 20 bpm or less": 67.3,
+      "near a motion peak": 13.7,
+      "near half or double the ECG rate": 8.3,
+      "other large error": 10.7
+    },
+    "Gradient boosting": {
+      "error of 20 bpm or less": 89.3,
+      "near a motion peak": 3.7,
+      "near half or double the ECG rate": 0.1,
+      "other large error": 6.9
+    },
+    "CNN, single network": {
+      "error of 20 bpm or less": 92.5,
+      "near a motion peak": 1.8,
+      "near half or double the ECG rate": 0.7,
+      "other large error": 5.0
+    },
+    "CNN, average of 3": {
+      "error of 20 bpm or less": 92.9,
+      "near a motion peak": 1.8,
+      "near half or double the ECG rate": 0.3,
+      "other large error": 4.9
+    }
+  },
+  "large_errors_below_ecg_percent": {
+    "FFT": 94.0,
+    "Gradient boosting": 57.6,
+    "CNN, single network": 53.7,
+    "CNN, average of 3": 54.1
+  },
+  "per_person": {
+    "S1": {
+      "age": 34,
+      "gender": "m",
+      "height_cm": 182.0,
+      "weight_kg": 78.0,
+      "skin_type": 3,
+      "sport": 6,
+      "MAE: FFT": 11.64,
+      "MAE: Gradient boosting": 6.9,
+      "MAE: CNN, single network": 6.23,
+      "MAE: CNN, average of 3": 5.92
+    },
+    "S2": {
+      "age": 28,
+      "gender": "m",
+      "height_cm": 189.0,
+      "weight_kg": 80.0,
+      "skin_type": 3,
+      "sport": 5,
+      "MAE: FFT": 14.11,
+      "MAE: Gradient boosting": 5.25,
+      "MAE: CNN, single network": 5.26,
+      "MAE: CNN, average of 3": 4.9
+    },
+    "S3": {
+      "age": 25,
+      "gender": "m",
+      "height_cm": 170.0,
+      "weight_kg": 60.0,
+      "skin_type": 3,
+      "sport": 5,
+      "MAE: FFT": 17.05,
+      "MAE: Gradient boosting": 4.08,
+      "MAE: CNN, single network": 3.39,
+      "MAE: CNN, average of 3": 3.16
+    },
+    "S4": {
+      "age": 25,
+      "gender": "m",
+      "height_cm": 168.0,
+      "weight_kg": 57.0,
+      "skin_type": 4,
+      "sport": 5,
+      "MAE: FFT": 20.68,
+      "MAE: Gradient boosting": 6.46,
+      "MAE: CNN, single network": 7.75,
+      "MAE: CNN, average of 3": 7.2
+    },
+    "S5": {
+      "age": 21,
+      "gender": "f",
+      "height_cm": 180.0,
+      "weight_kg": 70.0,
+      "skin_type": 3,
+      "sport": 4,
+      "MAE: FFT": 42.72,
+      "MAE: Gradient boosting": 20.8,
+      "MAE: CNN, single network": 8.65,
+      "MAE: CNN, average of 3": 8.59
+    },
+    "S6": {
+      "age": 37,
+      "gender": "f",
+      "height_cm": 176.0,
+      "weight_kg": 70.0,
+      "skin_type": 3,
+      "sport": 1,
+      "MAE: FFT": 24.78,
+      "MAE: Gradient boosting": 7.77,
+      "MAE: CNN, single network": 5.43,
+      "MAE: CNN, average of 3": 4.99
+    },
+    "S7": {
+      "age": 21,
+      "gender": "f",
+      "height_cm": 168.0,
+      "weight_kg": 58.0,
+      "skin_type": 3,
+      "sport": 2,
+      "MAE: FFT": 8.45,
+      "MAE: Gradient boosting": 3.93,
+      "MAE: CNN, single network": 2.73,
+      "MAE: CNN, average of 3": 2.47
+    },
+    "S8": {
+      "age": 43,
+      "gender": "m",
+      "height_cm": 179.0,
+      "weight_kg": 70.0,
+      "skin_type": 3,
+      "sport": 5,
+      "MAE: FFT": 16.01,
+      "MAE: Gradient boosting": 11.63,
+      "MAE: CNN, single network": 10.31,
+      "MAE: CNN, average of 3": 9.76
+    },
+    "S9": {
+      "age": 28,
+      "gender": "f",
+      "height_cm": 167.0,
+      "weight_kg": 60.0,
+      "skin_type": 4,
+      "sport": 5,
+      "MAE: FFT": 25.2,
+      "MAE: Gradient boosting": 8.19,
+      "MAE: CNN, single network": 9.78,
+      "MAE: CNN, average of 3": 8.7
+    },
+    "S10": {
+      "age": 55,
+      "gender": "f",
+      "height_cm": 164.0,
+      "weight_kg": 56.0,
+      "skin_type": 4,
+      "sport": 5,
+      "MAE: FFT": 14.03,
+      "MAE: Gradient boosting": 4.49,
+      "MAE: CNN, single network": 3.7,
+      "MAE: CNN, average of 3": 3.48
+    },
+    "S11": {
+      "age": 24,
+      "gender": "f",
+      "height_cm": 168.0,
+      "weight_kg": 62.0,
+      "skin_type": 3,
+      "sport": 5,
+      "MAE: FFT": 25.02,
+      "MAE: Gradient boosting": 7.87,
+      "MAE: CNN, single network": 6.05,
+      "MAE: CNN, average of 3": 5.88
+    },
+    "S12": {
+      "age": 43,
+      "gender": "m",
+      "height_cm": 195.0,
+      "weight_kg": 105.0,
+      "skin_type": 3,
+      "sport": 5,
+      "MAE: FFT": 13.7,
+      "MAE: Gradient boosting": 13.28,
+      "MAE: CNN, single network": 8.78,
+      "MAE: CNN, average of 3": 8.46
+    },
+    "S13": {
+      "age": 21,
+      "gender": "f",
+      "height_cm": 170.0,
+      "weight_kg": 63.0,
+      "skin_type": 3,
+      "sport": 6,
+      "MAE: FFT": 8.8,
+      "MAE: Gradient boosting": 3.6,
+      "MAE: CNN, single network": 3.09,
+      "MAE: CNN, average of 3": 2.91
+    },
+    "S14": {
+      "age": 26,
+      "gender": "f",
+      "height_cm": 170.0,
+      "weight_kg": 67.0,
+      "skin_type": 3,
+      "sport": 4,
+      "MAE: FFT": 13.51,
+      "MAE: Gradient boosting": 4.81,
+      "MAE: CNN, single network": 5.0,
+      "MAE: CNN, average of 3": 4.41
+    },
+    "S15": {
+      "age": 28,
+      "gender": "m",
+      "height_cm": 183.0,
+      "weight_kg": 79.0,
+      "skin_type": 2,
+      "sport": 5,
+      "MAE: FFT": 13.34,
+      "MAE: Gradient boosting": 4.06,
+      "MAE: CNN, single network": 4.09,
+      "MAE: CNN, average of 3": 3.73
+    }
+  },
+  "sitting_per_person": {
+    "S1": {
+      "windows": 350,
+      "mean ECG rate (bpm)": 51.4,
+      "MAE, FFT": 3.5,
+      "MAE, final": 4.0,
+      "final, large errors": 22,
+      "of those, near half or double": 0
+    },
+    "S2": {
+      "windows": 300,
+      "mean ECG rate (bpm)": 63.3,
+      "MAE, FFT": 4.4,
+      "MAE, final": 1.8,
+      "final, large errors": 0,
+      "of those, near half or double": 0
+    },
+    "S3": {
+      "windows": 300,
+      "mean ECG rate (bpm)": 55.9,
+      "MAE, FFT": 2.5,
+      "MAE, final": 3.6,
+      "final, large errors": 15,
+      "of those, near half or double": 1
+    },
+    "S4": {
+      "windows": 285,
+      "mean ECG rate (bpm)": 61.5,
+      "MAE, FFT": 4.2,
+      "MAE, final": 2.5,
+      "final, large errors": 4,
+      "of those, near half or double": 0
+    },
+    "S5": {
+      "windows": 300,
+      "mean ECG rate (bpm)": 92.8,
+      "MAE, FFT": 1.9,
+      "MAE, final": 1.0,
+      "final, large errors": 0,
+      "of those, near half or double": 0
+    },
+    "S6": {
+      "windows": 317,
+      "mean ECG rate (bpm)": 85.7,
+      "MAE, FFT": 1.4,
+      "MAE, final": 0.9,
+      "final, large errors": 0,
+      "of those, near half or double": 0
+    },
+    "S7": {
+      "windows": 309,
+      "mean ECG rate (bpm)": 52.4,
+      "MAE, FFT": 1.0,
+      "MAE, final": 1.0,
+      "final, large errors": 0,
+      "of those, near half or double": 0
+    },
+    "S8": {
+      "windows": 300,
+      "mean ECG rate (bpm)": 58.6,
+      "MAE, FFT": 6.8,
+      "MAE, final": 7.3,
+      "final, large errors": 38,
+      "of those, near half or double": 0
+    },
+    "S9": {
+      "windows": 300,
+      "mean ECG rate (bpm)": 59.9,
+      "MAE, FFT": 4.6,
+      "MAE, final": 3.0,
+      "final, large errors": 8,
+      "of those, near half or double": 0
+    },
+    "S10": {
+      "windows": 299,
+      "mean ECG rate (bpm)": 61.4,
+      "MAE, FFT": 1.5,
+      "MAE, final": 0.9,
+      "final, large errors": 0,
+      "of those, near half or double": 0
+    },
+    "S11": {
+      "windows": 300,
+      "mean ECG rate (bpm)": 62.1,
+      "MAE, FFT": 2.3,
+      "MAE, final": 1.8,
+      "final, large errors": 3,
+      "of those, near half or double": 0
+    },
+    "S12": {
+      "windows": 301,
+      "mean ECG rate (bpm)": 44.9,
+      "MAE, FFT": 2.5,
+      "MAE, final": 13.8,
+      "final, large errors": 85,
+      "of those, near half or double": 45
+    },
+    "S13": {
+      "windows": 302,
+      "mean ECG rate (bpm)": 54.0,
+      "MAE, FFT": 1.1,
+      "MAE, final": 1.0,
+      "final, large errors": 0,
+      "of those, near half or double": 0
+    },
+    "S14": {
+      "windows": 304,
+      "mean ECG rate (bpm)": 59.7,
+      "MAE, FFT": 0.8,
+      "MAE, final": 0.6,
+      "final, large errors": 0,
+      "of those, near half or double": 0
+    },
+    "S15": {
+      "windows": 306,
+      "mean ECG rate (bpm)": 52.9,
+      "MAE, FFT": 1.6,
+      "MAE, final": 1.1,
+      "final, large errors": 1,
+      "of those, near half or double": 0
+    }
+  },
+  "correlation_with_final_mae": [
+    {
+      "characteristic": "age",
+      "Spearman rho": 0.33,
+      "p-value": 0.23
+    },
+    {
+      "characteristic": "height_cm",
+      "Spearman rho": 0.22,
+      "p-value": 0.432
+    },
+    {
+      "characteristic": "weight_kg",
+      "Spearman rho": 0.3,
+      "p-value": 0.272
+    },
+    {
+      "characteristic": "skin_type",
+      "Spearman rho": 0.24,
+      "p-value": 0.38
+    },
+    {
+      "characteristic": "sport",
+      "Spearman rho": 0.04,
+      "p-value": 0.881
+    }
+  ],
+  "paired_tests": [
+    {
+      "comparison": "CNN, average of 3 vs. FFT",
+      "people improved": "15 of 15",
+      "median improvement (bpm)": 9.6,
+      "Wilcoxon p-value": 0.0001
+    },
+    {
+      "comparison": "CNN, average of 3 vs. Gradient boosting",
+      "people improved": "13 of 15",
+      "median improvement (bpm)": 0.98,
+      "Wilcoxon p-value": 0.0026
+    },
+    {
+      "comparison": "CNN, average of 3 vs. CNN, single network",
+      "people improved": "15 of 15",
+      "median improvement (bpm)": 0.31,
+      "Wilcoxon p-value": 0.0001
+    }
+  ]
+}

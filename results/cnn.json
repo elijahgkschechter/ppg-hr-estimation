@@ -63,7 +63,7 @@
       "working": 3.35
     }
   },
-  "Step 8 booster": {
+  "Gradient boosting": {
     "mae": 7.54,
     "within_5_bpm_percent": 61.5,
     "per_subject": {
@@ -95,7 +95,7 @@
       "working": 3.76
     }
   },
-  "CNN + booster average, snapped": {
+  "CNN + gradient boosting average, snapped": {
     "mae": 6.53,
     "within_5_bpm_percent": 65.5,
     "per_subject": {

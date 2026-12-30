@@ -1,13 +1,13 @@
-"""Step 8: run the gradient-boosting experiments and save the results.
+"""Gradient boosting with nested leave-one-subject-out evaluation.
 
-Run from the project folder:   python scripts/run_step8.py
+Run from the project folder:   python scripts/train_gradient_boosting.py
 
-Takes about an hour (the nested part trains ~300 models). Safe to stop and re-run:
-finished pieces are saved in data/cache/step8/ and skipped next time.
+Takes about an hour: 45 exploration fits and 150 nested fits. Finished folds are reused from
+data/cache/gradient_boosting/, so delete that folder after changing the features, model or options.
 
 Outputs
-  results/step8_summary.json    small summary (tracked by git)
-  data/step8_predictions.npz    every window's prediction (for the Step 10 error analysis)
+  results/gradient_boosting.json            summary (tracked by git)
+  data/gradient_boosting_predictions.npz    prediction for every window
 """
 
 import json
@@ -17,10 +17,12 @@ import numpy as np
 from ppghr.data import ACTIVITY_NAMES, PROCESSED_DIR, PROJECT_DIR
 from ppghr.evaluate import nested_loso, per_subject_mae
 from ppghr.features import build_features
+from ppghr.metrics import within
 from ppghr.models import make_booster, snap_to_peaks
 from ppghr.windows import load_all_windows
 
-CACHE_DIR = PROCESSED_DIR.parent / "cache" / "step8"
+DATA_DIR = PROCESSED_DIR.parent
+CACHE_DIR = DATA_DIR / "cache" / "gradient_boosting"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 print("Building features...", flush=True)
@@ -35,7 +37,7 @@ feature_sets = {
     "+ averages": np.arange(X.shape[1]),
 }
 
-# ---- 1. Exploration: plain leave-one-subject-out, 300 trees ---------------
+# 1. Exploration: plain leave-one-subject-out with 300 trees for each feature set
 exploration = {}
 for set_number, (name, cols) in enumerate(feature_sets.items()):
     p = np.zeros(len(y))
@@ -56,9 +58,8 @@ for set_number, (name, cols) in enumerate(feature_sets.items()):
     print(f"Exploration  {name:<16} plain {exploration[name]['plain']:5.2f}  "
           f"snapped {exploration[name]['snapped']:5.2f} bpm", flush=True)
 
-# ---- 2. The honest number: nested leave-one-subject-out -------------------
-# inner_folds=3: the 14 training people are split into 3 groups for the inner
-# competition (instead of 5) to keep the run time reasonable; still fully honest.
+# 2. Reported result: nested leave-one-subject-out.
+# Three inner folds over the 14 training subjects, rather than five, limit the run time.
 predictions, choices = nested_loso(make_booster, X, y, subjects, feature_sets, peak_bpm,
                                    tree_options=(300, 1000), inner_folds=3,
                                    cache_dir=CACHE_DIR)
@@ -75,13 +76,12 @@ summary = {
                                  "snap": None if c[2] is None else int(c[2])}
                        for s, c in choices.items()},
     "nested_per_activity_mae": per_activity,
-    "within_5_bpm_percent": round(float(100 * np.mean(errors <= 5)), 1),
+    "within_5_bpm_percent": round(within(predictions, y), 1),
 }
 (PROJECT_DIR / "results").mkdir(exist_ok=True)
-with open(PROJECT_DIR / "results" / "step8_summary.json", "w") as f:
-    json.dump(summary, f, indent=2)
-np.savez(PROCESSED_DIR.parent / "step8_predictions.npz",
+(PROJECT_DIR / "results" / "gradient_boosting.json").write_text(json.dumps(summary, indent=2) + "\n")
+np.savez(DATA_DIR / "gradient_boosting_predictions.npz",
          predictions=predictions, hr=y, subject=subjects, activity=activity)
 
-print(f"\nHonest (nested) leave-one-subject-out MAE: {average:.2f} bpm")
-print("Saved results/step8_summary.json and data/step8_predictions.npz")
+print(f"\nNested leave-one-subject-out MAE: {average:.2f} bpm")
+print("Saved results/gradient_boosting.json and data/gradient_boosting_predictions.npz")

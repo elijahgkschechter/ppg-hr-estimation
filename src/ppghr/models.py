@@ -1,15 +1,14 @@
-"""The Step 8 model and its finishing touch."""
+"""Gradient-boosting regressor and peak snapping."""
 
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 
 def make_booster(n_trees=300):
-    """A fresh, untrained gradient-boosting model that aims to minimize absolute error.
+    """Unfitted gradient-boosting regressor with absolute-error loss.
 
-    early_stopping=False matters: scikit-learn's automatic early stopping holds out a
-    RANDOM 10% of windows to decide when to stop -- and random windows have overlapping
-    twins in training (the Step 7 leak). We choose the number of trees honestly instead.
+    Early stopping stays off: scikit-learn validates it on a random 10% of windows, which
+    overlap training windows by up to 6 of 8 seconds. nested_loso() chooses n_trees instead.
     """
     return HistGradientBoostingRegressor(loss="absolute_error", max_iter=n_trees,
                                          learning_rate=0.1, early_stopping=False,
@@ -17,7 +16,7 @@ def make_booster(n_trees=300):
 
 
 def snap_to_peaks(predictions, peak_bpm, max_distance=10):
-    """Move each prediction onto the nearest real PPG peak, if one is within max_distance bpm."""
+    """Replace each prediction with the nearest PPG spectral peak within max_distance bpm."""
     distance = np.abs(peak_bpm - np.asarray(predictions)[:, None])
     nearest = distance.argmin(axis=1)
     rows = np.arange(len(predictions))

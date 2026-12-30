@@ -1,7 +1,8 @@
 import numpy as np
 
 from conftest import sine_windows
-from ppghr.features import past_values, peak_features, running_mean, spectral_features
+from ppghr.features import (build_features, past_values, peak_features, running_mean,
+                            spectral_features)
 from ppghr.models import make_booster, snap_to_peaks
 
 
@@ -28,6 +29,16 @@ def test_peak_features_find_the_pulse_and_the_motion_rhythm():
 
 def test_spectral_features_shape():
     assert spectral_features(sine_windows(ppg_bpm=70)).shape == (4, 228)
+
+
+def test_features_of_one_person_do_not_depend_on_the_others():
+    a = sine_windows(ppg_bpm=84, acc_bpm=120, n=20)
+    b = sine_windows(ppg_bpm=150, acc_bpm=60, n=20)
+    b["subject"] = np.full(20, 2)
+    X_alone, columns, _ = build_features(a)
+    X_both, _, _ = build_features({k: np.concatenate([a[k], b[k]]) for k in a})
+    np.testing.assert_array_equal(X_both[:20], X_alone)
+    assert X_alone.shape[1] == sum(len(c) for c in columns.values()) == 646
 
 
 def test_snap_only_moves_to_a_nearby_peak():

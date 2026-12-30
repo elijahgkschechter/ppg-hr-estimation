@@ -1,41 +1,31 @@
-"""Turn each 8-second window into numbers a model can learn from."""
+"""Spectral, peak and history features for the gradient-boosting model."""
 
 import numpy as np
 from scipy.signal import find_peaks
 
-from ppghr.baseline import HIGH_HZ, LOW_HZ, bandpass, spectrum_bpm
-
+from ppghr.baseline import band_spectrum
 from ppghr.data import FS_ACC, FS_PPG
 
-FEATURE_N_FFT = {FS_PPG: 1024, FS_ACC: 512}   # both give one value every 3.75 bpm
+FEATURE_N_FFT = {FS_PPG: 1024, FS_ACC: 512}   # 3.75-bpm bins for both sensors
+FINE_N_FFT = {FS_PPG: 4096, FS_ACC: 2048}     # 0.94-bpm bins, to locate peaks precisely
 
 
-def scaled_spectrum(signals, fs):
-    """Spectrum between 30 and 240 bpm, each window scaled so its tallest peak = 1."""
-    n_fft = FEATURE_N_FFT[fs]
-    bpm = np.fft.rfftfreq(n_fft, d=1 / fs) * 60
-    keep = (bpm >= LOW_HZ * 60) & (bpm <= HIGH_HZ * 60)
-    power = np.abs(np.fft.rfft(bandpass(signals, fs), n=n_fft, axis=-1)) ** 2
-    power = power[..., keep]
-    return power / (power.max(axis=-1, keepdims=True) + 1e-12)
+def scaled_spectrum(signals, fs, n_fft):
+    """In-band power spectrum with each window scaled to a maximum of 1."""
+    bpm, power = band_spectrum(signals, fs, n_fft)
+    return bpm, power / (power.max(axis=-1, keepdims=True) + 1e-12)
 
 
 def spectral_features(windows, batch_size=2000):
     """One row per window: the PPG spectrum, then the x, y and z motion spectra."""
     rows = []
     for start in range(0, len(windows["ppg"]), batch_size):
-        ppg = scaled_spectrum(windows["ppg"][start : start + batch_size], FS_PPG)
+        ppg = windows["ppg"][start : start + batch_size]
         acc = windows["acc"][start : start + batch_size].transpose(0, 2, 1)
-        acc = scaled_spectrum(acc, FS_ACC)
-        rows.append(np.concatenate([ppg, acc.reshape(len(acc), -1)], axis=1))
+        _, ppg_power = scaled_spectrum(ppg, FS_PPG, FEATURE_N_FFT[FS_PPG])
+        _, acc_power = scaled_spectrum(acc, FS_ACC, FEATURE_N_FFT[FS_ACC])
+        rows.append(np.concatenate([ppg_power, acc_power.reshape(len(acc), -1)], axis=1))
     return np.concatenate(rows).astype(np.float32)
-
-
-
-
-# ---- Step 8: richer features ----------------------------------------------
-
-FINE_N_FFT = 4096   # fine spectrum (0.94-bpm steps) to locate peaks precisely
 
 
 def _top_peaks(power, bpm, k):
@@ -55,21 +45,19 @@ def _top_peaks(power, bpm, k):
 
 
 def peak_features(windows, batch_size=2000):
-    """Per window: where the 5 tallest PPG peaks and 3 tallest motion peaks are,
-    how tall they are, and how much the wrist moved. 19 numbers."""
+    """19 columns per window: bpm of the 5 tallest PPG peaks (0-4) and their heights (5-9),
+    bpm of the 3 tallest motion peaks (10-12) and their heights (13-15), standard deviation
+    and mean of the acceleration magnitude (16-17), standard deviation of the PPG (18)."""
     rows = []
     for start in range(0, len(windows["ppg"]), batch_size):
         ppg = windows["ppg"][start : start + batch_size]
         acc = windows["acc"][start : start + batch_size]
 
-        bpm, ppg_power = spectrum_bpm(bandpass(ppg, FS_PPG), FS_PPG, FINE_N_FFT)
-        keep = (bpm >= LOW_HZ * 60) & (bpm <= HIGH_HZ * 60)
-        ppg_where, ppg_height = _top_peaks(ppg_power[:, keep], bpm[keep], 5)
+        bpm, ppg_power = band_spectrum(ppg, FS_PPG, FINE_N_FFT[FS_PPG])
+        ppg_where, ppg_height = _top_peaks(ppg_power, bpm, 5)
 
-        bpm_a, acc_power = spectrum_bpm(bandpass(acc.transpose(0, 2, 1), FS_ACC),
-                                        FS_ACC, FINE_N_FFT // 2)
-        keep_a = (bpm_a >= LOW_HZ * 60) & (bpm_a <= HIGH_HZ * 60)
-        acc_where, acc_height = _top_peaks(acc_power[..., keep_a].sum(axis=1), bpm_a[keep_a], 3)
+        bpm, acc_power = band_spectrum(acc.transpose(0, 2, 1), FS_ACC, FINE_N_FFT[FS_ACC])
+        acc_where, acc_height = _top_peaks(acc_power.sum(axis=1), bpm, 3)
 
         motion = np.linalg.norm(acc, axis=2)
         rows.append(np.column_stack([ppg_where, ppg_height, acc_where, acc_height,
@@ -78,8 +66,7 @@ def peak_features(windows, batch_size=2000):
 
 
 def past_values(features, subjects, n_lags):
-    """For each window, copy the features of the previous n_lags windows (same person only).
-    Only the PAST is used, so a real watch could do this live."""
+    """Features of the previous n_lags windows of the same subject. Causal: no future windows."""
     blocks = []
     for lag in range(1, n_lags + 1):
         shifted = np.empty_like(features)
@@ -92,7 +79,7 @@ def past_values(features, subjects, n_lags):
 
 
 def running_mean(features, subjects, n):
-    """Average of the current window and the n-1 before it (same person only)."""
+    """Causal moving average over n windows of the same subject."""
     out = np.empty_like(features)
     for s in np.unique(subjects):
         idx = np.where(subjects == s)[0]
@@ -104,7 +91,7 @@ def running_mean(features, subjects, n):
 
 
 def build_features(windows):
-    """All Step 8 features in one table, plus the column numbers of each group."""
+    """Return (feature matrix, column indices of each feature group, bpm of the 5 PPG peaks)."""
     subjects = windows["subject"]
     spectra = spectral_features(windows)
     peaks = peak_features(windows)

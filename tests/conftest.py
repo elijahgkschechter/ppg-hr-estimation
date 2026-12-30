@@ -1,4 +1,4 @@
-"""Shared test helpers: small, made-up recordings whose correct answers we know exactly."""
+"""Synthetic recordings with a known heart rate."""
 
 import numpy as np
 import pytest
