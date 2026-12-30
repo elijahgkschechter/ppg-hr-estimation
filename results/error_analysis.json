@@ -188,6 +188,18 @@
       "MAE, final": 11.0
     }
   },
+  "heart_rate_extremes": {
+    "up to 50": {
+      "person with the most windows": "S12",
+      "share of the windows (%)": 41.3,
+      "bias without this person, final": 1.3
+    },
+    "over 130": {
+      "person with the most windows": "S5",
+      "share of the windows (%)": 43.1,
+      "bias without this person, final": -6.3
+    }
+  },
   "error_types_percent": {
     "FFT": {
       "error of 20 bpm or less": 67.3,
@@ -212,6 +224,24 @@
       "near a motion peak": 1.8,
       "near half or double the ECG rate": 0.3,
       "other large error": 4.9
+    }
+  },
+  "near_a_motion_peak_percent": {
+    "FFT": {
+      "same window's motion": 13.7,
+      "different window's motion": 10.2
+    },
+    "Gradient boosting": {
+      "same window's motion": 3.7,
+      "different window's motion": 2.7
+    },
+    "CNN, single network": {
+      "same window's motion": 1.8,
+      "different window's motion": 1.4
+    },
+    "CNN, average of 3": {
+      "same window's motion": 1.8,
+      "different window's motion": 1.5
     }
   },
   "large_errors_below_ecg_percent": {

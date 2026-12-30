@@ -1,0 +1,2 @@
+# Leave notebooks, which are mostly image output, out of GitHub's language statistics
+*.ipynb linguist-documentation

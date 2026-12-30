@@ -24,8 +24,8 @@ The final model's error ranges from 2.5 to 9.8 bpm across the 15 people.
 
 ### Motion locking and data leakage
 
-- **Locking onto motion.** When the arm moves, the strongest rhythm in the PPG is often the arm and not the pulse. Errors over 20 bpm from locking onto arm motion fell from 13.7% of windows with the FFT to 1.8% with the final model. An error counts as locked onto motion when the estimate is within 5 bpm of one of the three tallest accelerometer peaks.
-- **Leakage from a random split.** Consecutive windows share 6 of their 8 seconds, so a random split puts near-copies of the test windows into the training set. With a random split, k-nearest neighbors appears to reach 8.1 bpm. On people it has not seen, the same model has an error of 13.1 bpm.
+- **Locking onto motion.** When the arm moves, the strongest rhythm in the PPG can be the arm and not the pulse. Errors over 20 bpm fell from 32.7% of windows with the FFT to 7.1% with the final model. The ones near an arm-motion frequency fell from 13.7% to 1.8%, counting estimates within 5 bpm of one of the three tallest accelerometer peaks. Most of these matches could be coincidence: compared with the motion of a different window from the same person and activity, 10.2% and 1.5% still match.
+- **Leakage from a random split.** Consecutive windows share 6 of their 8 seconds, so a random split puts near-copies of the test windows, and other windows of the same people, into the training set. With a random split, k-nearest neighbors appears to reach 8.1 bpm. On people it has not seen, the same model has an error of 13.1 bpm.
 - **Leakage from early stopping.** By default, scikit-learn's gradient boosting decides when to stop on a random 10% of the training windows, which overlap the windows it is fitting. I turned this off, chose the number of trees with folds grouped by person, and added a test that checks it stays off.
 
 ![Spectra of one window: the tallest PPG peak matches the accelerometer, and the second peak matches the ECG heart rate](figures/motion_artifact.png)
@@ -102,7 +102,7 @@ The final model beats the FFT for all 15 people (Wilcoxon signed-rank test, p < 
 
 ## Where it fails
 
-- **Very low and very high heart rates.** The small overall bias hides a trend. The final model reads 6.4 bpm too high on average when the ECG rate is 50 bpm or less, and 10.3 bpm too low when it is above 130 bpm.
+- **Very low and very high heart rates.** The small overall bias hides a trend. The final model reads 6.4 bpm too high on average when the ECG rate is 50 bpm or less, and 10.3 bpm too low when it is above 130 bpm. Over 40% of the windows in each group come from one person (S12 and S5). Without them, the averages are 1.3 bpm too high and 6.3 bpm too low.
 - **Motion.** The error is 2.1 bpm in the stillest fifth of the windows and 9.3 bpm in the fifth with the most motion. Table soccer (13.4 bpm) and stairs (10.8 bpm) are the hardest activities.
 - **Sitting.** The final model is no better than the FFT here (2.9 and 2.7 bpm).
 - **Two people at rest.** S12 has the lowest resting heart rate in the dataset, about 45 bpm. While S12 sits, the final model is off by 13.8 bpm and the FFT by only 2.5 bpm. More than half of the model's large errors there are close to double the true rate. For S8, both methods are off by about 7 bpm while sitting. A weak optical signal could explain that, but I have not confirmed it.
